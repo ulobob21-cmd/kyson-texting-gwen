@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kyson Texting Gwen</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      padding: 20px; color: #24233a; font-family: system-ui, sans-serif;
+      background: linear-gradient(135deg, #c8f7ff, #f8d8ff, #fff0bc);
+    }
+    .game {
+      width: min(650px, 100%); max-height: 95vh; overflow: auto;
+      padding: 30px; border: 4px solid #fff; border-radius: 28px;
+      background: rgba(255, 255, 255, .94);
+      box-shadow: 0 16px 50px #4c3b7540;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(2rem, 8vw, 3rem); }
+    #subtitle { margin: 0 0 24px; color: #66627a; }
+    #progress { color: #7164bb; font-weight: 700; }
+    #question { margin: 12px 0 20px; font-size: 1.5rem; }
+    .choices { display: grid; gap: 12px; }
+    button {
+      width: 100%; padding: 15px 18px; border: 2px solid #e5defa;
+      border-radius: 16px; color: #30294a; background: #f7f4ff;
+      font: inherit; font-weight: 650; text-align: left;
+      cursor: pointer; transition: .15s;
+    }
+    button:hover { transform: translateY(-2px); background: #ece5ff; }
+    .ending {
+      padding: 20px; border-radius: 18px;
+      background: #f7f4ff; line-height: 1.65;
+    }
+    .ending h2 { margin-top: 0; }
+    .restart { margin-top: 18px; text-align: center; }
+    .restart button { text-align: center; background: #e7dcff; }
+  </style>
+</head>
+<body>
+<main class="game">
+  <h1>📱 Kyson Texting Gwen</h1>
+  <p id="subtitle">One text. 1,280 scripted paths—and Chloe Bennet is not calm.</p>
+  <div id="gameContent"></div>
+</main>
+
+<script>
+const stages = [
+  {
+    question: "Who is Gwen to Kyson?",
+    choices: [
+      { text: "Kyson's crush 😳", score: 1 },
+      { text: "Kyson's best friend 🧃", score: 2 },
+      { text: "Kyson's ex. Bold move.", score: -1 },
+      { text: "Gwen, the alien ambassador 👽", score: 0 }
+    ]
+  },
+  {
+    question: "What does Kyson send Gwen?",
+    choices: [
+      { text: '"Hey Gwen! How’s your day going?"', score: 2 },
+      { text: "A meme with no explanation", score: 1 },
+      { text: '"URGENT. Do ducks have knees?"', score: -1 },
+      { text: "A voice-to-text message full of mistakes", score: -1 },
+      { text: '"Gwen, I have a question…" then nothing else', score: 0 }
+    ]
+  },
+  {
+    question: "When does Kyson send it?",
+    choices: [
+      { text: "At a normal lunchtime", score: 1 },
+      { text: "At 2:47 a.m.", score: -1 },
+      { text: "In the middle of an exam", score: -2 },
+      { text: "During a suspicious solar eclipse", score: 0 }
+    ]
+  },
+  {
+    question: "Should Kyson add an emoji?",
+    choices: [
+      { text: "No emoji. Very composed.", score: 0 },
+      { text: "One friendly smile 🙂", score: 1 },
+      { text: "Forty-seven emojis", score: -1 },
+      { text: "A single mysterious egg 🥚", score: 0 }
+    ]
+  },
+  {
+    question: "Gwen hasn’t replied. What does Kyson do?",
+    choices: [
+      { text: "Wait patiently like a responsible person", score: 2 },
+      { text: "Send “???” after 11 seconds", score: -2 },
+      { text: "Ask a carrier pigeon to follow up", score: 0 },
+      { text: "Call the intergalactic hotline", score: -1 }
+    ]
+  }
+];
+
+const selected = [];
+let stageIndex = 0;
+const content = document.getElementById("gameContent");
+
+const concepts = [
+  ["Alien Takeover", "A hundred alien ships arrive because Kyson used the wrong emoji."],
+  ["Robot Invasion", "Polite delivery robots surround Gwen and demand Kyson's phone."],
+  ["Chloe Bennet Chaos", "Chloe Bennet appears, steals Gwen's phone, and screams."],
+  ["Dungeon Mode", "The text opens a portal beneath the nearest cafeteria."],
+  ["Duck Parliament", "A meeting of ducks debates Kyson's message for three hours."],
+  ["Wizard Reply", "Gwen answers by sending a fully operational magical scroll."],
+  ["Tiny Meteor", "A tiny meteor lands on the punctuation and declares it the moon."],
+  ["Haunted Autocorrect", "Kyson's phone begins correcting every word to “waffle.”"],
+  ["Superhero Summit", "A masked hero interrupts because the message contains the answer to a mystery."],
+  ["Secret Society", "A group in silver cloaks immediately votes to crown Kyson spokesperson."],
+  ["Time Loop", "Kyson must send the exact same text 100 times before noon."],
+  ["Fast Food Kingdom", "The local drive-through elects Kyson ruler after one message."],
+  ["Internet Legend", "The screenshot becomes a famous meme by lunch."],
+  ["Shark Conference", "Every shark in the ocean swims toward Gwen's notification sound."],
+  ["Cloud Texting", "Kyson's message floats into the sky and gets answered by the weather."],
+  ["Ghost Typing", "Three ghostly dots appear... and then disappear for a century."],
+  ["Pirate Broadcast", "Pirates hijack the reply and turn it into a dramatic ship journal."],
+  ["Wizard School", "Gwen accepts Kyson into a school for magical texters."],
+  ["Giant Toast", "A giant piece of toast drifts through town to deliver Gwen's answer."],
+  ["Backup Name", "The phone mistakenly changes Gwen's contact name to “Space Captain.”"]
+];
+
+function endingForNumber(number) {
+  const concept = concepts[number % concepts.length];
+  const scales = ["barely", "moderately", "dramatically", "catastrophically"];
+  const scale = scales[Math.floor(number / concepts.length) % scales.length];
+  return {
+    title: concept[0],
+    story: concept[1] +
+      ` In this timeline, the result becomes ${scale} sillier than usual.`
+  };
+}
+
+function renderStage() {
+  const stage = stages[stageIndex];
+  content.innerHTML = `
+    <div id="progress">Choice ${stageIndex + 1} of ${stages.length}</div>
+    <h2 id="question">${stage.question}</h2>
+    <div class="choices">
+      ${stage.choices.map((choice, i) =>
+        `<button data-choice="${i}">${choice.text}</button>`
+      ).join("")}
+    </div>
+  `;
+
+  content.querySelectorAll("button").forEach(button => {
+    button.addEventListener("click", () => {
+      selected.push(Number(button.dataset.choice));
+      stageIndex++;
+      stageIndex < stages.length ? renderStage() : showEnding();
+    });
+  });
+}
+
+function getEndingNumber() {
+  let number = 0;
+  for (let i = 0; i < selected.length; i++) {
+    number = number * stages[i].choices.length + selected[i];
+  }
+  return number + 1;
+}
+
+function showEnding() {
+  const picks = selected.map((choice, i) => stages[i].choices[choice]);
+  const score = picks.reduce((sum, choice) => sum + choice.score, 0);
+  let category, title, story;
+
+  const endingNumber = getEndingNumber();
+
+  // Chloe-specific ending
+  if (selected.join("-") === "1-1-1-3-2") {
+    category = "CHLOE BENNET CHAOS";
+    title = "Chloe Bennet Steals Gwen's Phone";
+    story = "Chloe Bennet suddenly snatches Gwen's phone, stares straight at Kyson, " +
+      "and screams: “KYSOOOOON!”";
+  }
+  // Additional Chloe variants
+  else if (selected[1] === 1 && selected[3] === 3 && selected[4] === 1) {
+    category = "CHLOE BENNET CHAOS";
+    title = "The Kyson Scream Heard Worldwide";
+    story = "Chloe Bennet grabs Gwen's phone, kicks open the nearest door, " +
+      "and launches: “KYSOOOOON!” Everyone in the building immediately goes silent.";
+  }
+  else if (selected[0] === 3 || (selected[2] === 3 && selected[3] === 3)) {
+    category = "ALIEN";
+    title = "Gwen Comes in Peace";
+    story = "Kyson's text crosses the atmosphere, gets translated into six alien " +
+      "languages, and returns with: “Egg emoji. Acceptable greeting.”";
+  }
+  else if (score >= 3) {
+    category = "GOOD";
+    title = "Kyson and Gwen Talk All Night";
+    story = "Gwen replies warmly. The conversation flows effortlessly, and soon " +
+      "they are laughing about Kyson's first message.";
+  }
+  else if (score <= -2) {
+    category = "BAD";
+    title = "Gwen Sends It to the Group Chat";
+    story = "The message is misunderstood and screenshotted immediately. Gwen's " +
+      "friends rename the chat “Kyson Industries.”";
+  }
+  else {
+    const extra = endingForNumber(endingNumber);
+    category = ["MEDIUM", "ROBOT INVASION", "WEIRD"][endingNumber % 3];
+    title = extra.title;
+    story = extra.story;
+  }
+
+  content.innerHTML = `
+    <div class="ending">
+      <div id="progress">${category} ENDING #${endingNumber} OF 1280</div>
+      <h2>${title}</h2>
+      <p>${story}</p>
+      <p><strong>Kyson's choices:</strong> ${picks.map(p => p.text).join(" → ")}</p>
+      <p><strong>Final score:</strong> ${score}</p>
+    </div>
+    <div class="restart">
+      <button id="restart">Text Gwen again 🔁</button>
+    </div>
+  `;
+
+  document.getElementById("restart").addEventListener("click", () => {
+    selected.length = 0;
+    stageIndex = 0;
+    renderStage();
+  });
+}
+
+renderStage();
+</script>
+</body>
+</html>
